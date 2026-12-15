@@ -2,7 +2,7 @@ import json, os, re, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone, timedelta
 
-KEEP_DAYS = 30
+KEEP_DAYS = 7
 CATS = {
  "Credit & Debt": r"\b(ratings?|downgrad\w*|upgrad\w*|crisil|icra|india ratings|default\w*|npa|loans?|borrow\w*|debts?|lenders?|banks?|restructur\w*|nclt|insolven\w*|ibc|moratorium|bonds?|ncds?|debentures?|fund ?rais\w*|sarfaesi|credit|liquidity|repay\w*|working capital|refinanc\w*)\b",
  "Results & Guidance": r"\b(results?|q[1-4]|quarter\w*|profit|revenue|ebitda|loss|earnings|guidance|dividend|margins?|turnover|order book)\b",
