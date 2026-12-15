@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Watchlist – News Monitor</title>
+<style>
+:root{--bg:#f6f6f3;--card:#fff;--text:#1d1d1b;--muted:#6b6b66;--accent:#1a6ef0;--line:#e4e4df;--hi:#d92d20;--md:#d98a00;--lo:#9a9a94;--neg:#d92d20;--pos:#1a8a4a}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1e1e1e;--text:#eee;--muted:#9a9a94;--accent:#6aa6ff;--line:#333;--hi:#ff6b5e;--md:#f0b030;--neg:#ff6b5e;--pos:#4cc47d}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.w{max-width:960px;margin:auto;padding:16px}
+h1{margin:0;font-size:1.3rem}.sub{color:var(--muted);font-size:.82rem;margin:2px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:12px}
+.co{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:.85rem}
+.co.on{border-color:var(--accent);outline:1px solid var(--accent)}
+.co b{display:block;margin-bottom:3px}.hi{color:var(--hi);font-weight:700}.md{color:var(--md);font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+select,input[type=text]{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+input[type=text]{flex:1;min-width:150px}label{font-size:.85rem;color:var(--muted)}
+.it{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--lo);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.it.High{border-left-color:var(--hi)}.it.Medium{border-left-color:var(--md)}
+.it a{color:var(--text);text-decoration:none;font-weight:600}.it a:hover{color:var(--accent)}
+.m{color:var(--muted);font-size:.78rem;margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.t{border:1px solid var(--line);border-radius:999px;padding:0 7px}.co-t{color:var(--accent);font-weight:700}
+.Negative{color:var(--neg)}.Positive{color:var(--pos)}.new{background:var(--accent);color:#fff;border-radius:4px;padding:0 5px;font-weight:700}
+</style></head><body><div class="w">
+<h1>Client Watchlist – News Monitor</h1><div class="sub" id="upd">Loading…</div>
+<div class="grid" id="cos"></div>
+<div class="bar">
+<select id="pr"><option value="med">High + Medium</option><option value="hi">High only</option><option value="all">All</option></select>
+<select id="cat"></select>
+<select id="days"><option value="1">Last 24 h</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="30">30 days</option></select>
+<input type="text" id="q" placeholder="Search headlines…">
+<label><input type="checkbox" id="sec" checked> Sector news</label>
+<label><input type="checkbox" id="nw"> New since last visit</label>
+</div><div id="list"></div></div>
+<script>
+let D={items:[],companies:[]},S={co:"All"};
+const $=id=>document.getElementById(id);
+let last=null;try{last=localStorage.getItem("lv")}catch(e){}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ago=t=>{if(!t)return"";const m=(Date.now()-new Date(t))/6e4;return m<60?Math.round(m)+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
+function render(){
+ const days=+$("days").value,q=$("q").value.toLowerCase(),pr=$("pr").value,cat=$("cat").value,sec=$("sec").checked,nw=$("nw").checked;
+ const since=Date.now()-days*864e5;
+ let rows=D.items.filter(i=>new Date(i.published)>=since&&(S.co==="All"||i.company===S.co)&&(sec||i.scope==="Company")
+  &&(pr==="all"||(pr==="hi"?i.priority==="High":i.priority!=="Low"))&&(cat==="All"||i.category.includes(cat))
+  &&i.title.toLowerCase().includes(q)&&(!nw||!last||i.first_seen>last));
+ $("list").innerHTML=rows.map(i=>`<div class="it ${i.priority}"><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a>
+ <div class="m"><span class="co-t">${esc(i.company)}</span>${i.scope==="Sector"?'<span class="t">Sector</span>':""}${i.category.map(c=>`<span class="t">${c}</span>`).join("")}
+ <span class="${i.sentiment}">${i.sentiment}</span><span>${esc(i.source)} · ${ago(i.published)}</span>${last&&i.first_seen>last?'<span class="new">NEW</span>':""}</div></div>`).join("")||"<p>No stories match these filters.</p>";
+ const wk=Date.now()-7*864e5;
+ $("cos").innerHTML=["All",...D.companies].map(c=>{const r=D.items.filter(i=>(c==="All"||i.company===c)&&i.scope==="Company"&&new Date(i.published)>=wk);
+  return `<div class="co ${S.co===c?"on":""}" data-c="${esc(c)}"><b>${esc(c==="All"?"All companies":c)}</b><span class="hi">${r.filter(i=>i.priority==="High").length} high</span> · <span class="md">${r.filter(i=>i.priority==="Medium").length} med</span> (7d)</div>`}).join("");
+ document.querySelectorAll(".co").forEach(e=>e.onclick=()=>{S.co=e.dataset.c;render()});
+}
+async function load(first){
+ try{D=await(await fetch("news.json?"+Date.now())).json();$("upd").textContent="Last updated "+ago(D.updated)+" · refreshes every ~30 min";
+  const cats=[...new Set(D.items.flatMap(i=>i.category))].sort();$("cat").innerHTML=["All",...cats].map(c=>`<option value="${c}">${c==="All"?"All categories":c}</option>`).join("");}
+ catch(e){$("upd").textContent="Could not load news.json"}
+ render();
+ if(first)try{localStorage.setItem("lv",new Date().toISOString())}catch(e){}
+}
+["pr","cat","days","sec","nw"].forEach(i=>$(i).onchange=render);$("q").oninput=render;
+load(true);
+</script></body></html>

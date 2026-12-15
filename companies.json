@@ -1,0 +1,12 @@
+[
+ {"name": "Varroc Engineering", "aliases": ["Varroc"], "sector": "automotive components"},
+ {"name": "Durovalves India", "aliases": [], "sector": "industrial valves", "strict": true},
+ {"name": "Yashaswi Academy for Skills", "aliases": ["Yashaswi Academy"], "sector": "skill development"},
+ {"name": "Mahabal Metals", "aliases": [], "sector": "automotive components", "strict": true},
+ {"name": "Mahabal Auto Ancillaries", "aliases": [], "sector": "automotive components", "strict": true},
+ {"name": "SS Retail", "aliases": [], "sector": "", "strict": true},
+ {"name": "Emcure Pharmaceuticals", "aliases": ["Emcure"], "sector": "pharmaceutical"},
+ {"name": "Deepak Fertilisers", "aliases": ["Deepak Fertilizers"], "sector": "fertiliser chemicals"},
+ {"name": "Malpani Group", "aliases": [], "sector": "", "strict": true},
+ {"name": "Praj Industries", "aliases": ["Praj"], "sector": "ethanol biofuel"}
+]
